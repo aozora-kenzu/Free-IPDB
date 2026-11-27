@@ -2,8 +2,8 @@ name: Update GeoIP & IP2Proxy Databases
 
 on:
   schedule:
-    # Runs automatically every Monday & Thursday at 00:00 UTC
-    - cron: "0 0 * * 1,4"
+    # Runs automatically every day at 18:00 UTC (02:00 GMT+8)
+    - cron: "0 18 * * *"
   workflow_dispatch:
 
 permissions:

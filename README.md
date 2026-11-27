@@ -9,8 +9,11 @@ A lightweight, secure PHP CLI script that automatically downloads, validates, an
 [![Auto Update](https://img.shields.io/github/actions/workflow/status/aozora-kenzu/Free-IPDB/update-db.yml?branch=main&style=for-the-badge&logo=githubactions&logoColor=white&label=Auto%20Update)](https://github.com/aozora-kenzu/Free-IPDB/actions/workflows/update-db.yml)
 [![Last Updated](https://img.shields.io/github/release-date/aozora-kenzu/Free-IPDB?style=for-the-badge&logo=github&label=Last%20Updated&color=0ea5e9)](https://github.com/aozora-kenzu/Free-IPDB/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/aozora-kenzu/Free-IPDB/total?style=for-the-badge&logo=github&color=22c55e)](https://github.com/aozora-kenzu/Free-IPDB/releases)
+[![Auto Update](https://img.shields.io/github/actions/workflow/status/aozora-kenzu/Free-IPDB/update-db.yml?branch=main&style=for-the-badge&logo=githubactions&logoColor=white&label=Auto%20Update)](https://github.com/aozora-kenzu/Free-IPDB/actions/workflows/update-db.yml)
+[![Last Updated](https://img.shields.io/github/release-date/aozora-kenzu/Free-IPDB?style=for-the-badge&logo=github&label=Last%20Updated&color=0ea5e9)](https://github.com/aozora-kenzu/Free-IPDB/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/aozora-kenzu/Free-IPDB/total?style=for-the-badge&logo=github&color=22c55e)](https://github.com/aozora-kenzu/Free-IPDB/releases)
 [![PHP Version](https://img.shields.io/badge/PHP-8.0%2B-777BB4?style=for-the-badge&logo=php&logoColor=white)](https://www.php.net/)
-[![Schedule](https://img.shields.io/badge/Schedule-Mon%20%26%20Thu%2000%3A00%20UTC-6366f1?style=for-the-badge&logo=clockify&logoColor=white)](.github/workflows/update-db.yml)
+[![Schedule](https://img.shields.io/badge/Schedule-Daily%2002%3A00%20GMT%2B8-6366f1?style=for-the-badge&logo=clockify&logoColor=white)](.github/workflows/update-db.yml)
 
 [📦 Downloads](#-latest-database-downloads) •
 [✨ Features](#-key-features) •
@@ -24,10 +27,17 @@ A lightweight, secure PHP CLI script that automatically downloads, validates, an
 
 ## 📦 Latest Database Downloads
 
-All database files are automatically updated every **Monday & Thursday at 00:00 UTC** and published via **[GitHub Releases (`latest`)](https://github.com/aozora-kenzu/Free-IPDB/releases/latest)**.
+All database files are automatically updated **every day at 18:00 UTC (02:00 GMT+8)** and published via **[GitHub Releases (`latest`)](https://github.com/aozora-kenzuaozora-kenzu/Free-IPDB/releases/latest)**.
 
 | Database                  | Filename                     |   Format    | Direct Link                                                                                               |
 | :------------------------ | :--------------------------- | :---------: | :-------------------------------------------------------------------------------------------------------- |
+| **IPInfo.io Lite**        | `ipinfo_lite.mmdb`           |   `MMDB`    | [Download](https://github.com/aozora-kenzu/Free-IPDB/releases/latest/download/ipinfo_lite.mmdb)           |
+| **MaxMind GeoLite2 ASN**  | `GeoLite2-ASN.mmdb`          |   `MMDB`    | [Download](https://github.com/aozora-kenzu/Free-IPDB/releases/latest/download/GeoLite2-ASN.mmdb)          |
+| **MaxMind GeoLite2 City** | `GeoLite2-City.mmdb`         |   `MMDB`    | [Download](https://github.com/aozora-kenzu/Free-IPDB/releases/latest/download/GeoLite2-City.mmdb)         |
+| **IP2Proxy Lite PX12**    | `IP2PROXY-LITE-PX12.BIN.ZIP` | `ZIP (BIN)` | [Download](https://github.com/aozora-kenzu/Free-IPDB/releases/latest/download/IP2PROXY-LITE-PX12.BIN.ZIP) |
+| **SHA-256 Checksums**     | `SHA256SUMS.txt`             |    `TXT`    | [Download](https://github.com/aozora-kenzu/Free-IPDB/releases/latest/download/SHA256SUMS.txt)             |
+| Database                  | Filename                     |   Format    | Direct Link                                                                                               |
+| :---                      | :---                         |    :---:    | :---                                                                                                      |
 | **IPInfo.io Lite**        | `ipinfo_lite.mmdb`           |   `MMDB`    | [Download](https://github.com/aozora-kenzu/Free-IPDB/releases/latest/download/ipinfo_lite.mmdb)           |
 | **MaxMind GeoLite2 ASN**  | `GeoLite2-ASN.mmdb`          |   `MMDB`    | [Download](https://github.com/aozora-kenzu/Free-IPDB/releases/latest/download/GeoLite2-ASN.mmdb)          |
 | **MaxMind GeoLite2 City** | `GeoLite2-City.mmdb`         |   `MMDB`    | [Download](https://github.com/aozora-kenzu/Free-IPDB/releases/latest/download/GeoLite2-City.mmdb)         |
@@ -38,8 +48,8 @@ All database files are automatically updated every **Monday & Thursday at 00:00 
 
 ```bash
 # Download the databases you need
-curl -fsSLO https://github.com/aozora-kenzu/Free-IPDB/releases/latest/download/GeoLite2-City.mmdb
-curl -fsSLO https://github.com/aozora-kenzu/Free-IPDB/releases/latest/download/SHA256SUMS.txt
+curl -fsSLO https://github.com/aozora-kenzuaozora-kenzu/Free-IPDB/releases/latest/download/GeoLite2-City.mmdb
+curl -fsSLO https://github.com/aozora-kenzuaozora-kenzu/Free-IPDB/releases/latest/download/SHA256SUMS.txt
 
 # Verify file integrity using SHA-256
 sha256sum --ignore-missing -c SHA256SUMS.txt
@@ -89,6 +99,10 @@ Go to **Settings → Secrets and variables → Actions → New repository secret
 | :------------------- | :------: | :------------------------------------------------------------------- | :--------------------- |
 | `IPINFO_TOKENS`      |   Yes    | One or more IPInfo.io tokens (comma-separated for rotation/fallback) | `token1,token2,token3` |
 | `IP2LOCATION_TOKENS` |   Yes    | One or more IP2Location download tokens (comma-separated)            | `token1,token2,token3` |
+| Secret Name          | Required | Description                                                          | Example Format         |
+| :---                 |  :---:   | :---                                                                 | :---                   |
+| `IPINFO_TOKENS`      |   Yes    | One or more IPInfo.io tokens (comma-separated for rotation/fallback) | `token1,token2,token3` |
+| `IP2LOCATION_TOKENS` |   Yes    | One or more IP2Location download tokens (comma-separated)            | `token1,token2,token3` |
 
 ### 2. Enable & Run the Workflow
 
@@ -104,7 +118,8 @@ Edit the cron expression in [`.github/workflows/update-db.yml`](.github/workflow
 on:
   schedule:
     # Format: minute hour day-of-month month day-of-week (UTC)
-    - cron: "0 0 * * 1,4"
+    # 18:00 UTC = 02:00 GMT+8
+    - cron: "0 18 * * *"
 ```
 
 ---
@@ -120,7 +135,7 @@ on:
 
 ```bash
 # 1. Clone the repository
-git clone https://github.com/aozora-kenzu/Free-IPDB.git
+git clone https://github.com/aozora-kenzuaozora-kenzu/Free-IPDB.git
 cd Free-IPDB
 
 # 2. Copy the environment template and add your tokens
