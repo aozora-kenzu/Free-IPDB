@@ -2,7 +2,7 @@ name: Update GeoIP & IP2Proxy Databases
 
 on:
   schedule:
-    # Berjalan otomatis setiap hari Senin & Kamis pukul 00:00 UTC (07:00 WIB / 08:00 WITA)
+    # Runs automatically every Monday & Thursday at 00:00 UTC
     - cron: "0 0 * * 1,4"
   workflow_dispatch:
 
@@ -41,10 +41,10 @@ jobs:
           {
             echo "## Auto-Updated GeoIP & IP2Proxy Databases"
             echo ""
-            echo "Terakhir diperbarui: **${UPDATED_AT}**"
+            echo "Last updated: **${UPDATED_AT}**"
             echo ""
-            echo "### Daftar File"
-            echo "| File | Ukuran |"
+            echo "### Files"
+            echo "| File | Size |"
             echo "| --- | --- |"
             for f in storage/Database/*; do
               name=$(basename "$f")
