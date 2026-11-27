@@ -1,0 +1,19 @@
+# Environment variables (JANGAN PERNAH di-commit ke Git)
+.env
+.env.local
+.env.*.local
+
+# File database hasil unduhan (dipublikasikan via GitHub Releases)
+storage/Database/*
+!storage/Database/.gitkeep
+
+# Log eksekusi cron/script
+logs/*.log
+!logs/.gitkeep
+
+# File sementara & sistem
+*.tmp
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

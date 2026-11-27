@@ -1,0 +1,68 @@
+name: Update GeoIP & IP2Proxy Databases
+
+on:
+  schedule:
+    # Berjalan otomatis setiap hari Senin & Kamis pukul 00:00 UTC (07:00 WIB / 08:00 WITA)
+    - cron: "0 0 * * 1,4"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-databases:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          extensions: curl, zip
+          coverage: none
+
+      - name: Download latest databases
+        env:
+          IPINFO_TOKENS: ${{ secrets.IPINFO_TOKENS }}
+          IP2LOCATION_TOKENS: ${{ secrets.IP2LOCATION_TOKENS }}
+        run: php updb.php
+
+      - name: Generate SHA256 checksums & release notes
+        run: |
+          cd storage/Database
+          rm -f .gitkeep
+          sha256sum * > SHA256SUMS.txt
+          cd ../..
+
+          UPDATED_AT=$(date -u +"%Y-%m-%d %H:%M:%S UTC")
+          {
+            echo "## Auto-Updated GeoIP & IP2Proxy Databases"
+            echo ""
+            echo "Terakhir diperbarui: **${UPDATED_AT}**"
+            echo ""
+            echo "### Daftar File"
+            echo "| File | Ukuran |"
+            echo "| --- | --- |"
+            for f in storage/Database/*; do
+              name=$(basename "$f")
+              size=$(du -h "$f" | cut -f1)
+              echo "| \`${name}\` | ${size} |"
+            done
+          } > release_notes.md
+
+      - name: Publish to GitHub Releases
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          RELEASE_TAG="latest"
+          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            gh release upload "$RELEASE_TAG" storage/Database/* --clobber
+            gh release edit "$RELEASE_TAG" --notes-file release_notes.md
+          else
+            gh release create "$RELEASE_TAG" storage/Database/* \
+              --title "Latest GeoIP & IP2Proxy Databases" \
+              --notes-file release_notes.md
+          fi
