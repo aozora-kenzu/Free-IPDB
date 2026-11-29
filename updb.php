@@ -6,6 +6,7 @@
  * Konfigurasi token diambil dari Environment Variables:
  *   - IPINFO_TOKENS      (pisahkan dengan koma jika lebih dari satu)
  *   - IP2LOCATION_TOKENS (pisahkan dengan koma jika lebih dari satu)
+ *   - MAXMIND_LICENSE_KEYS (License Key MaxMind, pisahkan dengan koma jika lebih dari satu)
  *
  * Untuk pengujian lokal, script otomatis membaca file `.env` jika tersedia.
  */
@@ -134,8 +135,21 @@ $ip2proxyUrls = array_map(function ($token) {
     return "https://www.ip2location.com/download?token={$token}&file=PX12LITEBIN";
 }, $ip2locationTokens);
 
+// =========================================================================
+// KONFIGURASI LICENSE KEY MAXMIND (ROTASI ACAK + FALLBACK)
+// =========================================================================
+$maxmindKeys = getTokensFromEnv("MAXMIND_LICENSE_KEYS");
+shuffle($maxmindKeys);
+
+// Membuat daftar URL resmi MaxMind (format tar.gz) dari license key
+function buildMaxmindUrls(array $keys, string $edition): array
+{
+    return array_map(static function ($key) use ($edition) {
+        return "https://download.maxmind.com/app/geoip_download?edition_id={$edition}&license_key={$key}&suffix=tar.gz";
+    }, $keys);
+}
 // Daftar token sensitif untuk disensor otomatis jika sampai muncul di pesan log
-$sensitiveTokens = array_merge($ipinfoTokens, $ip2locationTokens);
+$sensitiveTokens = array_merge($ipinfoTokens, $ip2locationTokens, $maxmindKeys);
 
 // =========================================================================
 // DAFTAR SUMBER DATABASE
@@ -149,20 +163,20 @@ $databases = [
         "urls" => $ipinfoUrls,
     ],
     "MaxMind GeoLite2-ASN" => [
-        "filename" => "GeoLite2-ASN.mmdb",
-        "is_zip" => false,
-        "urls" => [
-            "https://git.io/GeoLite2-ASN.mmdb",
-            "https://github.com/P3TERX/GeoLite.mmdb/raw/download/GeoLite2-ASN.mmdb",
-        ],
+        "filename" => "GeoLite2-ASN.tar.gz",
+        "is_tar" => true,
+        "extract_name" => "GeoLite2-ASN.mmdb",
+        "is_token_rotation" => true,
+        "env_key" => "MAXMIND_LICENSE_KEYS",
+        "urls" => buildMaxmindUrls($maxmindKeys, "GeoLite2-ASN"),
     ],
     "MaxMind GeoLite2-City" => [
-        "filename" => "GeoLite2-City.mmdb",
-        "is_zip" => false,
-        "urls" => [
-            "https://git.io/GeoLite2-City.mmdb",
-            "https://github.com/P3TERX/GeoLite.mmdb/raw/download/GeoLite2-City.mmdb",
-        ],
+        "filename" => "GeoLite2-City.tar.gz",
+        "is_tar" => true,
+        "extract_name" => "GeoLite2-City.mmdb",
+        "is_token_rotation" => true,
+        "env_key" => "MAXMIND_LICENSE_KEYS",
+        "urls" => buildMaxmindUrls($maxmindKeys, "GeoLite2-City"),
     ],
     "IP2Proxy Lite PX12" => [
         "filename" => "IP2PROXY-LITE-PX12.BIN.ZIP",
@@ -496,6 +510,53 @@ function extractFromZip(
     return true;
 }
 
+/**
+ * Mengekstrak file .mmdb dari arsip tar.gz MaxMind dan menyimpannya dengan nama tetap.
+ */
+function extractMmdbFromTarGz(string $tarPath, string $targetDir, string $outName): bool
+{
+    if (!class_exists("PharData")) {
+        logMessage("  [ERROR] Ekstensi PHP Phar tidak aktif. File tar.gz tidak dapat diekstrak.");
+        return false;
+    }
+
+    try {
+        $phar = new PharData($tarPath);
+        $found = false;
+        foreach (new RecursiveIteratorIterator($phar) as $file) {
+            if (strtolower(pathinfo($file->getFilename(), PATHINFO_EXTENSION)) !== "mmdb") {
+                continue;
+            }
+            $outputPath = rtrim($targetDir, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR . $outName;
+            $tempOut = $outputPath . ".tmp";
+            $in = fopen($file->getPathname(), "rb");
+            $out = fopen($tempOut, "wb");
+            if ($in === false || $out === false) {
+                logMessage("  [ERROR] Gagal membuka stream ekstraksi untuk $outName.");
+                return false;
+            }
+            stream_copy_to_stream($in, $out);
+            fclose($in);
+            fclose($out);
+            if (file_exists($outputPath)) {
+                @unlink($outputPath);
+            }
+            if (!@rename($tempOut, $outputPath)) {
+                @unlink($tempOut);
+                logMessage("  [ERROR] Gagal memindahkan file hasil ekstrak: $tempOut");
+                return false;
+            }
+            $sizeMb = round(filesize($outputPath) / 1048576, 2);
+            logMessage("  [EKSTRAK SUKSES] $outName diekstrak ke: $outputPath ($sizeMb MB)");
+            $found = true;
+            break;
+        }
+        return $found;
+    } catch (Throwable $e) {
+        logMessage("  [ERROR] Ekstraksi tar.gz gagal: " . $e->getMessage());
+        return false;
+    }
+}
 // =========================================================================
 // EKSEKUSI UTAMA
 // =========================================================================
@@ -558,6 +619,16 @@ foreach ($databases as $name => $config) {
             $isTokenRotation,
         )
     ) {
+        if (!empty($config["is_tar"])) {
+            if (extractMmdbFromTarGz($destPath, $storageDir, $config["extract_name"])) {
+                @unlink($destPath);
+                logMessage("  [CLEANUP] File arsip {$config["filename"]} dihapus setelah ekstraksi.");
+            } else {
+                logMessage("  [ERROR] Ekstraksi $name gagal.");
+                $hasError = true;
+            }
+        }
+
         if ($isZip && $autoExtract) {
             $ext = $config["extract_ext"] ?? "BIN";
             $extracted = extractFromZip($destPath, $storageDir, $ext);

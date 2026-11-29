@@ -25,6 +25,7 @@ jobs:
         env:
           IPINFO_TOKENS: ${{ secrets.IPINFO_TOKENS }}
           IP2LOCATION_TOKENS: ${{ secrets.IP2LOCATION_TOKENS }}
+          MAXMIND_LICENSE_KEYS: ${{ secrets.MAXMIND_LICENSE_KEYS }}
         run: php updb.php
 
       - name: Generate SHA256 checksums & release notes
