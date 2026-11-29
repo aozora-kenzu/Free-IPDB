@@ -26,6 +26,7 @@ jobs:
           IPINFO_TOKENS: ${{ secrets.IPINFO_TOKENS }}
           IP2LOCATION_TOKENS: ${{ secrets.IP2LOCATION_TOKENS }}
           MAXMIND_LICENSE_KEYS: ${{ secrets.MAXMIND_LICENSE_KEYS }}
+          MAXMIND_ACCOUNT_ID: ${{ secrets.MAXMIND_ACCOUNT_ID }}
         run: php updb.php
 
       - name: Generate SHA256 checksums & release notes

@@ -6,6 +6,7 @@
  * Konfigurasi token diambil dari Environment Variables:
  *   - IPINFO_TOKENS      (pisahkan dengan koma jika lebih dari satu)
  *   - IP2LOCATION_TOKENS (pisahkan dengan koma jika lebih dari satu)
+ *   - MAXMIND_ACCOUNT_ID   (Account ID MaxMind, angka)
  *   - MAXMIND_LICENSE_KEYS (License Key MaxMind, pisahkan dengan koma jika lebih dari satu)
  *
  * Untuk pengujian lokal, script otomatis membaca file `.env` jika tersedia.
@@ -141,11 +142,18 @@ $ip2proxyUrls = array_map(function ($token) {
 $maxmindKeys = getTokensFromEnv("MAXMIND_LICENSE_KEYS");
 shuffle($maxmindKeys);
 
-// Membuat daftar URL resmi MaxMind (format tar.gz) dari license key
-function buildMaxmindUrls(array $keys, string $edition): array
+// Membuat daftar permalink resmi MaxMind (tar.gz) dengan Basic Auth AccountID:LicenseKey
+$maxmindAccountId = trim((string) getenv("MAXMIND_ACCOUNT_ID"));
+function buildMaxmindUrls(array $keys, string $edition, string $accountId): array
 {
-    return array_map(static function ($key) use ($edition) {
-        return "https://download.maxmind.com/app/geoip_download?edition_id={$edition}&license_key={$key}&suffix=tar.gz";
+    if ($accountId === "") {
+        return [];
+    }
+    return array_map(static function ($key) use ($edition, $accountId) {
+        return [
+            "url" => "https://download.maxmind.com/geoip/databases/{$edition}/download?suffix=tar.gz",
+            "userpwd" => "{$accountId}:{$key}",
+        ];
     }, $keys);
 }
 // Daftar token sensitif untuk disensor otomatis jika sampai muncul di pesan log
@@ -168,7 +176,7 @@ $databases = [
         "extract_name" => "GeoLite2-ASN.mmdb",
         "is_token_rotation" => true,
         "env_key" => "MAXMIND_LICENSE_KEYS",
-        "urls" => buildMaxmindUrls($maxmindKeys, "GeoLite2-ASN"),
+        "urls" => buildMaxmindUrls($maxmindKeys, "GeoLite2-ASN", $maxmindAccountId),
     ],
     "MaxMind GeoLite2-City" => [
         "filename" => "GeoLite2-City.tar.gz",
@@ -176,7 +184,7 @@ $databases = [
         "extract_name" => "GeoLite2-City.mmdb",
         "is_token_rotation" => true,
         "env_key" => "MAXMIND_LICENSE_KEYS",
-        "urls" => buildMaxmindUrls($maxmindKeys, "GeoLite2-City"),
+        "urls" => buildMaxmindUrls($maxmindKeys, "GeoLite2-City", $maxmindAccountId),
     ],
     "IP2Proxy Lite PX12" => [
         "filename" => "IP2PROXY-LITE-PX12.BIN.ZIP",
@@ -251,6 +259,12 @@ function downloadWithFallback(
     $isCi = getenv("CI") !== false && getenv("CI") !== "";
 
     foreach ($urls as $index => $url) {
+        $userPwd = null;
+        if (is_array($url)) {
+            $userPwd = $url["userpwd"] ?? null;
+            $url = $url["url"];
+        }
+
         if ($totalUrls === 1) {
             logMessage("  -> Mengunduh database...");
         } elseif ($isTokenRotation) {
@@ -333,6 +347,11 @@ function downloadWithFallback(
                 }
                 return 0;
             };
+        }
+
+        if ($userPwd !== null) {
+            $curlOptions[CURLOPT_HTTPAUTH] = CURLAUTH_BASIC;
+            $curlOptions[CURLOPT_USERPWD] = $userPwd;
         }
 
         curl_setopt_array($ch, $curlOptions);
