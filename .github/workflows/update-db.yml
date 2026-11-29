@@ -52,6 +52,29 @@ jobs:
             done
           } > release_notes.md
 
+      - name: Accumulate download counts
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          TAG="latest"
+          OUT="storage/Database/stats.json"
+          mkdir -p /tmp/stats && rm -f /tmp/stats/stats.json
+
+          # Read cumulative stats from the previous release (if any)
+          gh release download "${TAG}" -p stats.json -D /tmp/stats 2>/dev/null || true
+          [ -s /tmp/stats/stats.json ] || echo '{"total":0,"files":{}}' > /tmp/stats/stats.json
+
+          # Current per-file download counts (these reset when assets are replaced)
+          CURRENT="$(gh api "repos/${GITHUB_REPOSITORY}/releases/tags/${TAG}" \
+            --jq '[.assets[] | select(.name != "stats.json") | {(.name): .download_count}] | add // {}' 2>/dev/null || echo '{}')"
+
+          # Add current counts onto the stored totals
+          jq --argjson cur "${CURRENT}" --arg ts "$(date -u +%Y-%m-%dT%H:%M:%SZ)" '
+            .files = (reduce ($cur | to_entries[]) as $e (.files // {}; .[$e.key] = ((.[$e.key] // 0) + $e.value)))
+            | .total = ([.files[]] | add // 0)
+            | .updated = $ts' /tmp/stats/stats.json > "${OUT}"
+          cat "${OUT}"
       - name: Publish to GitHub Releases
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

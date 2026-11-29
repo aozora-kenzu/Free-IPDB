@@ -8,9 +8,10 @@ A lightweight, secure PHP CLI script that automatically downloads, validates, an
 
 [![Auto Update](https://img.shields.io/github/actions/workflow/status/aozora-kenzu/Free-IPDB/update-db.yml?branch=main&style=for-the-badge&logo=githubactions&logoColor=white&label=Auto%20Update)](https://github.com/aozora-kenzu/Free-IPDB/actions/workflows/update-db.yml)
 [![Last Updated](https://img.shields.io/github/release-date/aozora-kenzu/Free-IPDB?style=for-the-badge&logo=github&label=Last%20Updated&color=0ea5e9)](https://github.com/aozora-kenzu/Free-IPDB/releases/latest)
+[![Total Downloads](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fgithub.com%2Faozora-kenzu%2FFree-IPDB%2Freleases%2Flatest%2Fdownload%2Fstats.json&query=%24.total&style=for-the-badge&logo=github&label=Total%20Downloads&color=16a34a)](https://github.com/aozora-kenzu/Free-IPDB/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/aozora-kenzu/Free-IPDB/total?style=for-the-badge&logo=github&color=22c55e)](https://github.com/aozora-kenzu/Free-IPDB/releases)
 [![PHP Version](https://img.shields.io/badge/PHP-8.0%2B-777BB4?style=for-the-badge&logo=php&logoColor=white)](https://www.php.net/)
-[![Schedule](https://img.shields.io/badge/Schedule-Daily%2002%3A00%20GMT%2B8-6366f1?style=for-the-badge&logo=clockify&logoColor=white)](.github/workflows/update-db.yml)
+[![Schedule](https://img.shields.io/badge/Schedule-Daily%2003%3A00%20UTC-6366f1?style=for-the-badge&logo=clockify&logoColor=white)](.github/workflows/update-db.yml)
 
 [📦 Downloads](#-latest-database-downloads) •
 [✨ Features](#-key-features) •
@@ -24,7 +25,7 @@ A lightweight, secure PHP CLI script that automatically downloads, validates, an
 
 ## 📦 Latest Database Downloads
 
-All database files are automatically updated **every day at 18:00 UTC (02:00 GMT+8)** and published via **[GitHub Releases (`latest`)](https://github.com/aozora-kenzu/Free-IPDB/releases/latest)**.
+All database files are automatically updated **every day at 03:00 UTC** and published via **[GitHub Releases (`latest`)](https://github.com/aozora-kenzu/Free-IPDB/releases/latest)**.
 
 | Database                  | Filename                     |   Format    | Direct Link                                                                                               |
 | :------------------------ | :--------------------------- | :---------: | :-------------------------------------------------------------------------------------------------------- |
@@ -104,8 +105,8 @@ Edit the cron expression in [`.github/workflows/update-db.yml`](.github/workflow
 on:
   schedule:
     # Format: minute hour day-of-month month day-of-week (UTC)
-    # 18:00 UTC = 02:00 GMT+8
-    - cron: "0 18 * * *"
+    # 03:00 UTC
+    - cron: "0 3 * * *"
 ```
 
 ---
